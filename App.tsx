@@ -5,24 +5,47 @@
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import DrawerNavigator from './src/navigation/DrawerNavigator';
+import { ThemeProvider } from './src/context/ThemeContext';
+import { useMemoryMigration } from './src/hooks/useMemoryMigration';
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+const AppContent = () => {
+  const {
+    isChecking,
+    isMigrating,
+    migrationError,
+    migrationStats
+  } = useMemoryMigration();
+
+  useEffect(() => {
+    if (migrationStats && migrationStats.migratedCount > 0) {
+      console.log(` Enhanced Memory System: Successfully migrated ${migrationStats.migratedCount} conversations with improved context awareness and smart suggestions.`);
+    }
+
+    if (migrationError) {
+      console.warn('Memory Migration Warning:', migrationError);
+    }
+  }, [migrationStats, migrationError]);
+
+  if (isChecking || isMigrating) {
+
+  }
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <NewAppScreen templateFileName="App.tsx" />
-    </View>
+    <NavigationContainer>
+      <DrawerNavigator />
+    </NavigationContainer>
+  );
+};
+
+const App = () => {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
 
 export default App;
